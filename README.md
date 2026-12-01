@@ -134,6 +134,8 @@ npm install videodb
 pip install "videodb[capture]"
 ```
 
+Desktop capture runs on macOS 13+, Windows x64 and Linux x64. Linux is in preview and needs Ubuntu 22.04 or newer with PipeWire and a ScreenCast desktop portal.
+
 ## Prerequisites
 
 1. **Get an API Key**: Sign up at [console.videodb.io](https://console.videodb.io)

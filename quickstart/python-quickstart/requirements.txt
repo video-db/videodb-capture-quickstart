@@ -1,4 +1,4 @@
-videodb[capture]==0.4.0
+videodb[capture]>=0.5.5
 flask
 pycloudflared
 python-dotenv

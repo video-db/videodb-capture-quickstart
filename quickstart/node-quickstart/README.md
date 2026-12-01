@@ -13,7 +13,8 @@ This app runs as a single script that demonstrates the full VideoDB Capture work
 ## Prerequisites
 
 1. **Node.js 18+**
-2. **VideoDB API Key**: Get one from [console.videodb.io](https://console.videodb.io)
+2. **macOS 13+, Windows x64 or Linux x64** (preview: Ubuntu 22.04+ with PipeWire and a ScreenCast desktop portal)
+3. **VideoDB API Key**: Get one from [console.videodb.io](https://console.videodb.io)
 
 ## Setup
 
