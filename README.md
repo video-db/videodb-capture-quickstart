@@ -204,13 +204,12 @@ await client.startSession({
     {
       channelId: micChannel.id,
       type: 'audio',
-      record: true,
-      transcript: true
+      store: true
     },
     {
       channelId: displayChannel.id,
       type: 'video',
-      record: true
+      store: true
     }
   ]
 });
@@ -233,11 +232,11 @@ async def main():
 
     mic.store = True
     display.store = True
+    display.is_primary = True
 
     await client.start_session(
         capture_session_id=session.id,
         channels=[mic, display],
-        primary_video_channel_id=display.id
     )
 
 asyncio.run(main())
@@ -253,13 +252,13 @@ VideoDB sends webhooks when the session is active. Use this to start AI processi
 if (payload.event === "capture_session.active") {
   const cap = await conn.getCaptureSession(payload.capture_session_id);
 
-  // Start transcription on mic
-  const mic = cap.getRtstream("mics")[0];
+  // Start transcription on an audio stream
+  const mic = cap.rtstreams.find((rts) => rts.mediaTypes?.includes("audio"));
   await mic.startTranscript();
   await mic.indexAudio({ prompt: "Extract action items" });
 
-  // Start visual indexing on screen
-  const screen = cap.getRtstream("displays")[0];
+  // Start visual indexing on the screen
+  const screen = cap.rtstreams.find((rts) => rts.mediaTypes?.includes("video"));
   await screen.indexVisuals({ prompt: "Describe screen activity" });
 }
 ```

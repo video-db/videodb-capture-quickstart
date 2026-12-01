@@ -49,7 +49,7 @@ The app will:
 
 - The script creates a capture session and generates a client token
 - The native capture client discovers channels (mic, display, system audio)
-- Channels with `record: true` save the recording to VideoDB after capture stops
+- Channels with `store: true` save the recording to VideoDB after capture stops
 - Once active, transcription and audio indexing start on both audio streams (mic + system audio)
 - Visual indexing starts on the display stream
 - Real-time results stream back via WebSocket
