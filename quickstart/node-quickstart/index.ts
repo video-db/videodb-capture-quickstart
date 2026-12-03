@@ -61,30 +61,28 @@ async function main() {
   const displayChannel = channels.displays.default;
   const systemAudioChannel = channels.systemAudio.default;
 
-  // record: true saves the recording to VideoDB after capture stops.
+  // store: true saves the recording to VideoDB after capture stops.
   // Without this, streams are processed in real-time but not persisted.
   const captureChannels: ChannelConfig[] = [];
   if (micChannel) {
     captureChannels.push({
       channelId: micChannel.id,
       type: 'audio',
-      record: true,
-      transcript: true,
+      store: true,
     });
   }
   if (displayChannel) {
     captureChannels.push({
       channelId: displayChannel.id,
       type: 'video',
-      record: true,
+      store: true,
     });
   }
   if (systemAudioChannel) {
     captureChannels.push({
       channelId: systemAudioChannel.id,
       type: 'audio',
-      record: true,
-      transcript: true,
+      store: true,
     });
   }
 
@@ -100,6 +98,17 @@ async function main() {
     console.log(`  - ${ch.channelId}`);
   }
 
+  // Recorder events. Register these before starting.
+  client.on('error', (err) => console.error('[Recorder]', err.code ?? '', err.message));
+  client.on('recording-notice', (notice) =>
+    console.log(`[Notice] ${notice.code} ${notice.active ? 'active' : 'cleared'}`)
+  );
+  const live = new Promise<void>((resolve) =>
+    client.once('recording-live', () => resolve())
+  );
+
+  // startSession returns as soon as recording begins. The live streams
+  // attach a moment later and the client emits 'recording-live'.
   await client.startSession({
     sessionId: session.id,
     channels: captureChannels,
@@ -107,8 +116,11 @@ async function main() {
   console.log('Capture started!');
 
   // --- AI Pipelines ---
-  console.log('\nWaiting for session to become active...');
-  await new Promise((resolve) => setTimeout(resolve, 3000));
+  console.log('\nWaiting for the live streams...');
+  await Promise.race([
+    live,
+    new Promise((resolve) => setTimeout(resolve, 30000)),
+  ]);
   await session.refresh();
   console.log(`Session status: ${session.status}`);
 
@@ -121,8 +133,9 @@ async function main() {
 
   // Start AI on audio streams (mic + system audio)
   for (const stream of audioStreams) {
-    console.log(`  Starting audio indexing on: ${stream.id}`);
+    console.log(`  Starting transcription and audio indexing on: ${stream.id}`);
     try {
+      await stream.startTranscript(ws.connectionId);
       await stream.indexAudio({
         prompt: 'Summarize what is being discussed',
         batchConfig: { type: 'time', value: 30 },
@@ -164,6 +177,8 @@ async function main() {
       await client.stopSession();
     } catch {}
     try {
+      // Waits for the recording to finish processing before it returns.
+      console.log('Finishing the recording. This can take a minute...');
       await client.shutdown();
     } catch {}
     try {

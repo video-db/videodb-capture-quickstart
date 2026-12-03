@@ -13,7 +13,8 @@ This app runs as a single script that demonstrates the full VideoDB Capture work
 ## Prerequisites
 
 1. **Node.js 18+**
-2. **VideoDB API Key**: Get one from [console.videodb.io](https://console.videodb.io)
+2. **macOS 13+, Windows x64 or Linux x64** (preview: Ubuntu 22.04+ with PipeWire and a ScreenCast desktop portal)
+3. **VideoDB API Key**: Get one from [console.videodb.io](https://console.videodb.io)
 
 ## Setup
 
@@ -48,7 +49,7 @@ The app will:
 
 - The script creates a capture session and generates a client token
 - The native capture client discovers channels (mic, display, system audio)
-- Channels with `record: true` save the recording to VideoDB after capture stops
+- Channels with `store: true` save the recording to VideoDB after capture stops
 - Once active, transcription and audio indexing start on both audio streams (mic + system audio)
 - Visual indexing starts on the display stream
 - Real-time results stream back via WebSocket
