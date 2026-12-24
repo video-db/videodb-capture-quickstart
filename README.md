@@ -189,7 +189,7 @@ The desktop client uses the token to stream media. It never sees your API key.
 ```javascript
 import { CaptureClient } from 'videodb/capture';
 
-const client = new CaptureClient({ sessionToken: token });
+const client = new CaptureClient({ sessionToken: token, clientName: 'capture-quickstart' });
 
 await client.requestPermission('microphone');
 await client.requestPermission('screen-capture');
@@ -221,7 +221,7 @@ import asyncio
 from videodb.capture import CaptureClient
 
 async def main():
-    client = CaptureClient(client_token=token)
+    client = CaptureClient(client_token=token, client_name="capture-quickstart")
 
     await client.request_permission("microphone")
     await client.request_permission("screen_capture")

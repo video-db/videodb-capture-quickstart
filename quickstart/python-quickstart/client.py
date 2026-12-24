@@ -36,7 +36,8 @@ async def watch_events(client):
 async def run_capture(token, session_id):
     """Captures screen and audio, streaming to VideoDB."""
     print("\n--- Starting Capture Client ---")
-    client = CaptureClient(client_token=token)
+    # Keep client_name stable. After a restart, recordings are found by it.
+    client = CaptureClient(client_token=token, client_name="capture-quickstart")
 
     try:
         print("Requesting Permissions...")

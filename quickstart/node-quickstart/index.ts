@@ -45,7 +45,11 @@ async function main() {
   console.log('Client token generated');
 
   // --- Capture Client ---
-  const client = new CaptureClient({ sessionToken: token });
+  // Keep clientName stable. After a restart, recordings are found by it.
+  const client = new CaptureClient({
+    sessionToken: token,
+    clientName: 'capture-quickstart',
+  });
 
   console.log('\nRequesting permissions...');
   await client.requestPermission('microphone');
