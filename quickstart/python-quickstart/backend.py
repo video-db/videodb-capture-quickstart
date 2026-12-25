@@ -70,6 +70,16 @@ def init_session():
         return jsonify({"error": str(e)}), 500
 
 
+@app.route("/token", methods=["POST"])
+def fresh_token():
+    """Returns a new client token. In your app, check that the user owns the session."""
+    try:
+        return jsonify({"token": conn.generate_client_token()})
+    except Exception as e:
+        logger.error(f"Error creating token: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
 # --- WebSocket Listener ---
 # Each WebSocket needs its own asyncio event loop for receiving messages.
 # We run each in a daemon thread so the Flask request handler doesn't block.

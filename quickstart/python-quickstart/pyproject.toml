@@ -9,5 +9,5 @@ dependencies = [
     "pycloudflared>=0.3.0",
     "python-dotenv>=1.2.1",
     "requests>=2.32.5",
-    "videodb[capture]==0.4.0",
+    "videodb[capture]>=0.5.5",
 ]

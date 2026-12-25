@@ -9,9 +9,10 @@ This app consists of two parts running locally:
 
 ## Prerequisites
 
-1.  **Python 3.8+**
-2.  **uv** (Optional but recommended): For fast package management. [Install uv](https://docs.astral.sh/uv/getting-started/installation/).
-3.  **VideoDB API Key**: Get one from [console.videodb.io](https://console.videodb.io).
+1.  **Python 3.12+**
+2.  **macOS 13+, Windows x64 or Linux x64** (preview: Ubuntu 22.04+ with PipeWire and a ScreenCast desktop portal)
+3.  **uv** (Optional but recommended): For fast package management. [Install uv](https://docs.astral.sh/uv/getting-started/installation/).
+4.  **VideoDB API Key**: Get one from [console.videodb.io](https://console.videodb.io).
 
 ## Setup
 
