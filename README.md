@@ -189,7 +189,12 @@ The desktop client uses the token to stream media. It never sees your API key.
 ```javascript
 import { CaptureClient } from 'videodb/capture';
 
-const client = new CaptureClient({ sessionToken: token, clientName: 'capture-quickstart' });
+const client = new CaptureClient({
+  sessionToken: token,
+  clientName: 'capture-quickstart',
+  // Your function. The recording needs a fresh client token after capture stops
+  getRecorderToken: ({ sessionId }) => fetchFreshToken(sessionId)
+});
 
 await client.requestPermission('microphone');
 await client.requestPermission('screen-capture');
@@ -220,8 +225,16 @@ await client.startSession({
 import asyncio
 from videodb.capture import CaptureClient
 
+async def get_recorder_token(request):
+    # Your function. The recording needs a fresh client token after capture stops
+    return await fetch_fresh_token(request["sessionId"])
+
 async def main():
-    client = CaptureClient(client_token=token, client_name="capture-quickstart")
+    client = CaptureClient(
+        client_token=token,
+        client_name="capture-quickstart",
+        get_recorder_token=get_recorder_token,
+    )
 
     await client.request_permission("microphone")
     await client.request_permission("screen_capture")
@@ -241,6 +254,8 @@ async def main():
 
 asyncio.run(main())
 ```
+
+Set `store` to true on every channel if you want the recording later. With `store` off, you get the live streams and nothing is kept.
 
 ### Step 3: Backend Triggers AI Pipelines
 

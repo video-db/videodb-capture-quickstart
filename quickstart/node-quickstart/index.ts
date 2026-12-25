@@ -49,6 +49,9 @@ async function main() {
   const client = new CaptureClient({
     sessionToken: token,
     clientName: 'capture-quickstart',
+    // The recording needs a fresh token after capture stops.
+    // In your app, ask your backend for it.
+    getRecorderToken: () => conn.generateClientToken(3600),
   });
 
   console.log('\nRequesting permissions...');

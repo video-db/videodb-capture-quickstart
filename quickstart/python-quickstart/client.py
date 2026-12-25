@@ -22,6 +22,18 @@ def create_session():
         sys.exit(1)
 
 
+def fetch_token():
+    """Gets a new client token from the backend."""
+    resp = requests.post(f"{BACKEND_URL}/token", timeout=10)
+    resp.raise_for_status()
+    return resp.json()["token"]
+
+
+async def get_recorder_token(request):
+    """The recording needs a fresh token after capture stops."""
+    return await asyncio.to_thread(fetch_token)
+
+
 async def watch_events(client):
     """Prints recorder events. Each one is a dict with "event" and "payload"."""
     async for ev in client.events():
@@ -37,7 +49,11 @@ async def run_capture(token, session_id):
     """Captures screen and audio, streaming to VideoDB."""
     print("\n--- Starting Capture Client ---")
     # Keep client_name stable. After a restart, recordings are found by it.
-    client = CaptureClient(client_token=token, client_name="capture-quickstart")
+    client = CaptureClient(
+        client_token=token,
+        client_name="capture-quickstart",
+        get_recorder_token=get_recorder_token,
+    )
 
     try:
         print("Requesting Permissions...")
