@@ -8,6 +8,8 @@ import { CaptureClient } from 'videodb/capture';
 
 const API_KEY = process.env.VIDEODB_API_KEY;
 const COLLECTION_ID = process.env.VIDEODB_COLLECTION_ID || 'default';
+// Your own ID for the person recording. The session and its tokens must name the same user.
+const USER_ID = 'quickstart-user';
 
 if (!API_KEY) {
   throw new Error('VIDEODB_API_KEY is required. Set it in your .env file.');
@@ -35,13 +37,13 @@ async function main() {
   // --- Session ---
   console.log('Creating capture session...');
   const session = await coll.createCaptureSession({
-    endUserId: 'quickstart-user',
+    endUserId: USER_ID,
     wsConnectionId: ws.connectionId,
     metadata: { app: 'node-quickstart' },
   });
   console.log(`Session created: ${session.id}`);
 
-  const token = await conn.generateClientToken(3600);
+  const token = await conn.generateClientToken(3600, USER_ID);
   console.log('Client token generated');
 
   // --- Capture Client ---
@@ -51,7 +53,9 @@ async function main() {
     clientName: 'capture-quickstart',
     // The recording needs a fresh token after capture stops.
     // In your app, ask your backend for it.
-    getRecorderToken: () => conn.generateClientToken(3600),
+    // Older unfinished recordings on this computer ask too. Answer only for this session.
+    getRecorderToken: async ({ sessionId }) =>
+      sessionId === session.id ? conn.generateClientToken(3600, USER_ID) : null,
   });
 
   console.log('\nRequesting permissions...');
@@ -241,7 +245,7 @@ async function main() {
           console.log('*'.repeat(50));
         }
       } else if (channel === WebSocketChannel.captureSession) {
-        const status = data.status as string;
+        const status = (msg as Record<string, unknown>).status || msg.event;
         console.log(`\n[Session] ${status}`);
       }
     }
