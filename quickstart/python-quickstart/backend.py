@@ -20,6 +20,8 @@ logger = logging.getLogger(__name__)
 
 VIDEO_DB_API_KEY = os.getenv("VIDEO_DB_API_KEY")
 PORT = 5002
+# Your own ID for the person recording. The session and its tokens must name the same user.
+USER_ID = "quickstart-user"
 
 if not VIDEO_DB_API_KEY:
     raise ValueError("VIDEO_DB_API_KEY environment variable not set")
@@ -54,19 +56,29 @@ def init_session():
         print(f"Creating session with webhook: {webhook_url}")
 
         session = conn.create_capture_session(
-            end_user_id="quickstart-user",
+            end_user_id=USER_ID,
             collection_id="default",
             callback_url=webhook_url,
             metadata={"app": "python-quickstart"},
         )
 
-        token = conn.generate_client_token()
+        token = conn.generate_client_token(user_id=USER_ID)
 
         return jsonify(
             {"session_id": session.id, "token": token, "webhook_url": webhook_url}
         )
     except Exception as e:
         logger.error(f"Error creating session: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/token", methods=["POST"])
+def fresh_token():
+    """Returns a new client token. In your app, check that the user owns the session."""
+    try:
+        return jsonify({"token": conn.generate_client_token(user_id=USER_ID)})
+    except Exception as e:
+        logger.error(f"Error creating token: {e}")
         return jsonify({"error": str(e)}), 500
 
 

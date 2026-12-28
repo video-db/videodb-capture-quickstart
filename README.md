@@ -134,6 +134,8 @@ npm install videodb
 pip install "videodb[capture]"
 ```
 
+Desktop capture runs on macOS 13+, Windows x64 and Linux x64. Linux is in preview and needs Ubuntu 22.04 or newer with PipeWire and a ScreenCast desktop portal.
+
 ## Prerequisites
 
 1. **Get an API Key**: Sign up at [console.videodb.io](https://console.videodb.io)
@@ -187,7 +189,12 @@ The desktop client uses the token to stream media. It never sees your API key.
 ```javascript
 import { CaptureClient } from 'videodb/capture';
 
-const client = new CaptureClient({ sessionToken: token });
+const client = new CaptureClient({
+  sessionToken: token,
+  clientName: 'capture-quickstart',
+  // Your function. The recording needs a fresh client token after capture stops
+  getRecorderToken: ({ sessionId }) => fetchFreshToken(sessionId)
+});
 
 await client.requestPermission('microphone');
 await client.requestPermission('screen-capture');
@@ -202,13 +209,12 @@ await client.startSession({
     {
       channelId: micChannel.id,
       type: 'audio',
-      record: true,
-      transcript: true
+      store: true
     },
     {
       channelId: displayChannel.id,
       type: 'video',
-      record: true
+      store: true
     }
   ]
 });
@@ -219,8 +225,16 @@ await client.startSession({
 import asyncio
 from videodb.capture import CaptureClient
 
+async def get_recorder_token(request):
+    # Your function. The recording needs a fresh client token after capture stops
+    return await fetch_fresh_token(request["sessionId"])
+
 async def main():
-    client = CaptureClient(client_token=token)
+    client = CaptureClient(
+        client_token=token,
+        client_name="capture-quickstart",
+        get_recorder_token=get_recorder_token,
+    )
 
     await client.request_permission("microphone")
     await client.request_permission("screen_capture")
@@ -231,15 +245,17 @@ async def main():
 
     mic.store = True
     display.store = True
+    display.is_primary = True
 
     await client.start_session(
         capture_session_id=session.id,
         channels=[mic, display],
-        primary_video_channel_id=display.id
     )
 
 asyncio.run(main())
 ```
+
+Set `store` to true on every channel if you want the recording later. With `store` off, you get the live streams and nothing is kept.
 
 ### Step 3: Backend Triggers AI Pipelines
 
@@ -251,13 +267,13 @@ VideoDB sends webhooks when the session is active. Use this to start AI processi
 if (payload.event === "capture_session.active") {
   const cap = await conn.getCaptureSession(payload.capture_session_id);
 
-  // Start transcription on mic
-  const mic = cap.getRtstream("mics")[0];
+  // Start transcription on an audio stream
+  const mic = cap.rtstreams.find((rts) => rts.mediaTypes?.includes("audio"));
   await mic.startTranscript();
   await mic.indexAudio({ prompt: "Extract action items" });
 
-  // Start visual indexing on screen
-  const screen = cap.getRtstream("displays")[0];
+  // Start visual indexing on the screen
+  const screen = cap.rtstreams.find((rts) => rts.mediaTypes?.includes("video"));
   await screen.indexVisuals({ prompt: "Describe screen activity" });
 }
 ```
